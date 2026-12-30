@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	"bonfire/ember/core"
 	"github.com/desertbit/grumble"
@@ -79,6 +80,31 @@ func (a *App) registerEditCommand() {
 			})
 		},
 	})
+
+	editCmd.AddCommand(&grumble.Command{
+		Name:	 "os",
+		Aliases: []string{},
+		Help:	 "sets the OS for a specific host",
+		Args:	 editSubcommandArgs,
+		Run: func(c *grumble.Context) error {
+			val := c.Args.String("value")
+			var normalized string
+			switch strings.ToLower(val) {
+			case "linux", "lin", "l":
+				normalized = core.OSLinux
+			case "windows", "win", "w":
+				normalized = core.OSWindows
+			case "unknown", "unk", "u":
+				normalized = core.OSUnknown
+			default:
+				return fmt.Errorf("invalid OS %q: use Linux, Windows, or Unknown", val)
+			}
+			return runEdit(c, func(h *core.Host, _ string) {
+				h.OS = normalized
+			})
+		},
+	})
+
 
 	editCmd.AddCommand(&grumble.Command{
 		Name:    "index",
